@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEO — Coming Soon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:      #c9933a;
+      --gold-light:#e8c060;
+      --gold-dim:  #7a5818;
+      --black:     #000;
+      --cream:     #f0e8d8;
+    }
+
+    html, body {
+      width: 100%; min-height: 100%;
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Playfair Display', serif;
+      overflow-x: hidden;
+    }
+
+    canvas#stars {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+    }
+
+    .corner {
+      position: fixed; width: 55px; height: 55px;
+      opacity: .3; pointer-events: none; z-index: 2;
+    }
+    .corner.tl { top:14px;  left:14px; }
+    .corner.tr { top:14px;  right:14px;  transform:scaleX(-1); }
+    .corner.bl { bottom:14px; left:14px;  transform:scaleY(-1); }
+    .corner.br { bottom:14px; right:14px; transform:scale(-1); }
+
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 56px 24px 72px;
+      text-align: center;
+    }
+
+    /* LOGO */
+    .logo-wrap {
+      position: relative;
+      margin-bottom: 18px;
+      animation: float 6s ease-in-out infinite;
+    }
+    .logo-wrap::before {
+      content: '';
+      position: absolute; inset: -28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,147,58,.18) 0%, transparent 70%);
+      animation: glow 3s ease-in-out infinite;
+    }
+    .logo-wrap img {
+      width: clamp(110px, 26vw, 165px);
+      display: block; position: relative;
+      filter: drop-shadow(0 0 22px rgba(201,147,58,.20));
+      border-radius: 8px;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    @keyframes glow {
+      0%,100% { opacity:.6; transform:scale(1); }
+      50%      { opacity:1;  transform:scale(1.15); }
+    }
+
+    /* BRAND */
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(80px, 24vw, 100px);
+      letter-spacing: .18em;
+      line-height: 1;
+      background: linear-gradient(155deg, #f5d88a 0%, #c9933a 45%, #8a6020 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      animation: fadeUp .9s ease both;
+    }
+    .brand::after {
+      content: 'LEO';
+      position: absolute; inset: 0;
+      background: linear-gradient(155deg, #f5d88a 0%, #c9933a 45%, #8a6020 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(22px); opacity:.45; z-index:-1;
+    }
+
+    .tagline-main {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(14px, 3.8vw, 20px);
+      color: var(--gold-light);
+      margin-top: 8px;
+      letter-spacing: .04em;
+      animation: fadeUp .9s .1s ease both;
+    }
+    .tagline-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(10px, 2.4vw, 12px);
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-top: 7px;
+      animation: fadeUp .9s .18s ease both;
+    }
+
+    .divider {
+      width: 140px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 28px auto;
+      animation: fadeUp .9s .25s ease both;
+    }
+
+    /* FEATURES */
+    .features {
+      display: flex;
+      gap: clamp(12px, 3.5vw, 30px);
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .9s .32s ease both;
+    }
+    .feat {
+      background: rgba(201,147,58,.06);
+      border: 1px solid rgba(201,147,58,.22);
+      border-radius: 4px;
+      padding: clamp(16px,4vw,24px) clamp(16px,4vw,26px);
+      width: clamp(155px, 27vw, 205px);
+      transition: border-color .3s, background .3s;
+    }
+    .feat:hover {
+      border-color: rgba(201,147,58,.5);
+      background: rgba(201,147,58,.10);
+    }
+    .feat-icon { font-size: 20px; margin-bottom: 10px; }
+    .feat-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(11px, 2.6vw, 13px);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .feat-list { list-style: none; }
+    .feat-list li {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(11px, 2.3vw, 12.5px);
+      color: rgba(240,232,216,.52);
+      line-height: 1.85;
+    }
+    .feat-list li::before {
+      content: '◆ ';
+      color: var(--gold-dim);
+      font-size: 7px;
+      vertical-align: middle;
+    }
+
+    .divider2 {
+      width: 100px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      margin: 28px auto 20px;
+      animation: fadeUp .9s .38s ease both;
+    }
+
+    /* COUNTDOWN */
+    .cd-label {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(9px, 2vw, 11px);
+      letter-spacing: .42em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 16px;
+      animation: fadeUp .9s .42s ease both;
+    }
+    .countdown {
+      display: flex; gap: clamp(10px,3.5vw,28px);
+      justify-content: center;
+      animation: fadeUp .9s .46s ease both;
+    }
+    .unit { display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(40px, 13vw, 76px);
+      background: linear-gradient(155deg, #f5d88a 0%, #c9933a 60%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1; min-width: 2ch; text-align: center;
+      transition: transform .12s ease;
+    }
+    .num.tick { transform: scale(1.1); }
+    .lbl {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(8px,1.8vw,10px);
+      letter-spacing: .3em; text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+    .sep {
+      font-size: clamp(32px,10vw,60px);
+      color: var(--gold-dim); opacity:.5;
+      line-height:1; padding-bottom:16px; align-self:flex-end;
+    }
+
+    .foot {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(9px, 2vw, 11px);
+      letter-spacing: .38em; text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-top: 26px;
+      animation: fadeUp .9s .52s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<svg class="corner tl" viewBox="0 0 55 55" fill="none"><path d="M2 53L2 2L53 2" stroke="#c9933a" stroke-width="1.4"/><path d="M2 28L10 2" stroke="#c9933a" stroke-width=".8"/><path d="M28 2L2 10" stroke="#c9933a" stroke-width=".8"/></svg>
+<svg class="corner tr" viewBox="0 0 55 55" fill="none"><path d="M2 53L2 2L53 2" stroke="#c9933a" stroke-width="1.4"/><path d="M2 28L10 2" stroke="#c9933a" stroke-width=".8"/><path d="M28 2L2 10" stroke="#c9933a" stroke-width=".8"/></svg>
+<svg class="corner bl" viewBox="0 0 55 55" fill="none"><path d="M2 53L2 2L53 2" stroke="#c9933a" stroke-width="1.4"/><path d="M2 28L10 2" stroke="#c9933a" stroke-width=".8"/><path d="M28 2L2 10" stroke="#c9933a" stroke-width=".8"/></svg>
+<svg class="corner br" viewBox="0 0 55 55" fill="none"><path d="M2 53L2 2L53 2" stroke="#c9933a" stroke-width="1.4"/><path d="M2 28L10 2" stroke="#c9933a" stroke-width=".8"/><path d="M28 2L2 10" stroke="#c9933a" stroke-width=".8"/></svg>
+
+<div class="page">
+
+  <div class="logo-wrap">
+    <!--
+      ═══════════════════════════════════════════════════════
+      ضع صورة الأسد في نفس المجلد وسمّيها: leo_coming_soon.jpg
+      أو غيّر الـ src للمسار الصحيح على السيرفر
+      ═══════════════════════════════════════════════════════
+    -->
+    <img src="logo.png" alt="LEO" />
+  </div>
+
+  <div class="brand">LEO</div>
+  <div class="tagline-main">Everyone sees you before you speak.</div>
+  <div class="tagline-sub">One photo &nbsp;·&nbsp; Every mistake exposed &nbsp;·&nbsp; Every fix delivered</div>
+
+  <div class="divider"></div>
+
+  <div class="features">
+    <div class="feat">
+      <div class="feat-icon">🔍</div>
+      <div class="feat-title">Analyzer</div>
+      <ul class="feat-list">
+        <li>Color harmony</li>
+        <li>Style balance</li>
+        <li>Confidence score</li>
+      </ul>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">👔</div>
+      <div class="feat-title">Wardrobe</div>
+      <ul class="feat-list">
+        <li>Save your looks</li>
+        <li>Better combinations</li>
+        <li>Upgrade over time</li>
+      </ul>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">💬</div>
+      <div class="feat-title">AI Stylist Chat</div>
+      <ul class="feat-list">
+        <li>"What should I wear?"</li>
+        <li>"Is this outfit strong?"</li>
+        <li>Instant answers</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider2"></div>
+
+  <div class="cd-label">Launching In</div>
+  <div class="countdown">
+    <div class="unit"><div class="num" id="cd-d">00</div><div class="lbl">Days</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="cd-h">00</div><div class="lbl">Hours</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="cd-m">00</div><div class="lbl">Mins</div></div>
+    <div class="sep">:</div>
+    <div class="unit"><div class="num" id="cd-s">00</div><div class="lbl">Secs</div></div>
+  </div>
+
+  <div class="foot">June 1, 2026</div>
+
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let W,H,dots=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<100;i++)dots.push({
+    x:Math.random()*2000,y:Math.random()*2000,
+    r:Math.random()*.85+.15,a:Math.random(),
+    da:(Math.random()*.005+.001)*(Math.random()<.5?1:-1),
+    vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,
+    gold:Math.random()>.45
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    dots.forEach(d=>{
+      d.x+=d.vx;d.y+=d.vy;
+      if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+      if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+      d.a+=d.da;if(d.a<=0||d.a>=1)d.da*=-1;
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+      ctx.fillStyle=d.gold?`rgba(201,147,58,${d.a*.85})`:`rgba(245,216,138,${d.a*.45})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+(function(){
+  const target=new Date('2026-06-01T00:00:00').getTime();
+  const pad=n=>String(n).padStart(2,'0');
+  const dEl=document.getElementById('cd-d'),hEl=document.getElementById('cd-h'),
+        mEl=document.getElementById('cd-m'),sEl=document.getElementById('cd-s');
+  let prevS=-1;
+  function update(){
+    const diff=target-Date.now();
+    if(diff<=0){[dEl,hEl,mEl,sEl].forEach(e=>e.textContent='00');return;}
+    const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),
+          m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+    dEl.textContent=pad(d);hEl.textContent=pad(h);
+    mEl.textContent=pad(m);sEl.textContent=pad(s);
+    if(s!==prevS){sEl.classList.add('tick');setTimeout(()=>sEl.classList.remove('tick'),140);prevS=s;}
+  }
+  update();setInterval(update,500);
+})();
+</script>
+</body>
+</html>
